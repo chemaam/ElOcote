@@ -15,6 +15,7 @@ import Nosotros from "./pages/Nosotros";
 import Cotizar from "./pages/Cotizar";
 import Contacto from "./pages/Contacto";
 import ProductoDetalle from "./pages/ProductoDetalle";
+import NoEncontrada from "./pages/NoEncontrada";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
               <Route path="/nosotros" element={<Nosotros />} />
               <Route path="/cotizar" element={<Cotizar />} />
               <Route path="/contacto" element={<Contacto />} />
+              <Route path="*" element={<NoEncontrada />} />
             </Routes>
           </main>
           <Footer />
