@@ -5,8 +5,9 @@ import { MessageCircle, AlertCircle, ArrowRight } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { Alert, AlertDescription } from '../components/ui/alert';
-import { productTabs, businessInfo } from '../data/mock';
-import productosImage from '../media/Productos.png';
+import { productTabs } from '../data/mock';
+import { track, openWhatsApp } from '../lib/analytics';
+import productosImage from '../media/Productos.webp';
 
 const useScrollReveal = () => {
   const ref = useRef(null);
@@ -34,8 +35,7 @@ const Productos = () => {
   const sectionRef = useScrollReveal();
 
   const handleWhatsAppClick = () => {
-    const message = 'Hola, me gustaría solicitar una cotización de productos.';
-    window.open(`${businessInfo.whatsapp}?text=${encodeURIComponent(message)}`, '_blank');
+    openWhatsApp('productos', 'Hola, me gustaría solicitar una cotización de productos.');
   };
 
   return (
@@ -75,7 +75,11 @@ const Productos = () => {
       {/* Tabs de productos */}
       <section className="py-24 sm:py-32 bg-white">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <Tabs defaultValue="construccion" className="w-full">
+          <Tabs
+            defaultValue="construccion"
+            className="w-full"
+            onValueChange={(category) => track('product_category_viewed', { category })}
+          >
             <TabsList className="grid w-full grid-cols-2 lg:grid-cols-4 h-auto gap-2 bg-wood-50 p-2 rounded-xl mb-12">
               {productTabs.map((tab) => (
                 <TabsTrigger
@@ -107,12 +111,13 @@ const Productos = () => {
 
                 {/* Grid de productos */}
                 <div className="grid md:grid-cols-2 gap-6">
-                  {tab.products.map((product, index) => (
-                    <div
-                      key={index}
-                      className="group p-7 rounded-2xl border border-wood-200/60 hover:border-wood-300 bg-white hover:bg-wood-50/50 transition-all duration-500 space-y-4"
+                  {tab.products.map((product) => (
+                    <Link
+                      key={product.slug}
+                      to={`/producto/${product.slug}`}
+                      className="group block p-7 rounded-2xl border border-wood-200/60 hover:border-wood-300 bg-white hover:bg-wood-50/50 hover:shadow-md transition-all duration-500 space-y-4"
                     >
-                      <h3 className="text-xl font-heading font-bold text-wood-900">
+                      <h3 className="text-xl font-heading font-bold text-wood-900 group-hover:text-wood-800 transition-colors">
                         {product.title}
                       </h3>
                       <p className="text-wood-600 leading-relaxed">
@@ -143,7 +148,12 @@ const Productos = () => {
                           <p className="text-xs text-amber-900 font-medium">{product.availability}</p>
                         </div>
                       )}
-                    </div>
+
+                      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-wood-700 group-hover:text-wood-900 pt-1">
+                        Ver detalles
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
+                      </span>
+                    </Link>
                   ))}
                 </div>
 

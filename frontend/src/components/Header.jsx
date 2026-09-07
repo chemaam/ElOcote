@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, MessageCircle, ArrowRight, Phone } from 'lucide-react';
 import { Button } from './ui/button';
 import { businessInfo } from '../data/mock';
+import { openWhatsApp, trackPhone } from '../lib/analytics';
+import logo from '../media/Logo.webp';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -38,10 +40,6 @@ const Header = () => {
     { name: 'Contacto', path: '/contacto' }
   ];
 
-  const handleWhatsAppClick = () => {
-    window.open(businessInfo.whatsapp, '_blank');
-  };
-
   return (
     <>
       <header
@@ -59,7 +57,7 @@ const Header = () => {
                 isScrolled ? 'bg-transparent' : 'bg-white/90 shadow-lg shadow-black/10'
               }`}>
                 <img
-                  src="https://raw.githubusercontent.com/chemaam/ElOcote/refs/heads/main/frontend/src/media/Logo.png"
+                  src={logo}
                   alt="Maderas El Ocote"
                   className="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 />
@@ -91,6 +89,7 @@ const Header = () => {
             <div className="hidden lg:flex items-center space-x-3">
               <a
                 href={`tel:${businessInfo.phone}`}
+                onClick={trackPhone('header')}
                 className={`flex items-center gap-1.5 text-sm font-semibold px-4 py-2 rounded-full transition-all duration-300 ${
                   isScrolled
                     ? 'text-wood-900 hover:bg-wood-50'
@@ -102,7 +101,7 @@ const Header = () => {
               </a>
               <Button
                 size="sm"
-                onClick={handleWhatsAppClick}
+                onClick={() => openWhatsApp('header')}
                 className="bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-full px-5 transition-all duration-300 hover:shadow-lg hover:shadow-green-500/25"
               >
                 <MessageCircle className="w-4 h-4 mr-2" />
@@ -195,7 +194,7 @@ const Header = () => {
             {/* Mobile CTA */}
             <div className="p-6 space-y-3 border-t border-wood-200">
               <Button
-                onClick={() => { handleWhatsAppClick(); setIsMobileMenuOpen(false); }}
+                onClick={() => { openWhatsApp('header_mobile'); setIsMobileMenuOpen(false); }}
                 className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-xl py-6 text-base"
               >
                 <MessageCircle className="w-5 h-5 mr-2" />

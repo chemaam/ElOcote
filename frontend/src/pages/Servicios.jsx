@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Scissors, ClipboardCheck, Package, Truck, MessageCircle, ArrowRight, Ruler } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { services, businessInfo } from '../data/mock';
-import serviciosImage from '../media/servicios.png';
+import { services } from '../data/mock';
+import { openWhatsApp } from '../lib/analytics';
+import serviciosImage from '../media/servicios.webp';
 
 const useScrollReveal = () => {
   const ref = useRef(null);
@@ -39,7 +40,7 @@ const Servicios = () => {
   const sectionRef = useScrollReveal();
 
   const handleWhatsAppClick = () => {
-    window.open(businessInfo.whatsapp, '_blank');
+    openWhatsApp('servicios');
   };
 
   return (

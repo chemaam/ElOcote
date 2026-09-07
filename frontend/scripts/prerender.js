@@ -20,7 +20,19 @@ const path = require('path');
 const puppeteer = require('puppeteer');
 
 const BUILD_DIR = path.join(__dirname, '..', 'build');
-const ROUTES = ['/', '/productos', '/servicios', '/nosotros', '/cotizar', '/contacto'];
+const STATIC_ROUTES = ['/', '/productos', '/servicios', '/nosotros', '/cotizar', '/contacto'];
+
+// Los slugs de producto viven en src/data/mock.js. Se leen del fuente con una
+// expresion regular en vez de importar el modulo porque este script es
+// CommonJS y mock.js es ESM: asi las rutas nunca se desincronizan del catalogo.
+function productRoutes() {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'data', 'mock.js'), 'utf8');
+  const slugs = [...src.matchAll(/^\s*slug:\s*'([^']+)'/gm)].map((m) => m[1]);
+  if (!slugs.length) throw new Error('No se encontro ningun slug de producto en mock.js');
+  return slugs.map((slug) => `/producto/${slug}`);
+}
+
+const ROUTES = [...STATIC_ROUTES, ...productRoutes()];
 const PORT = 45621;
 
 const MIME = {
@@ -106,15 +118,51 @@ async function main() {
       // is served directly at the extensionless path with no redirect (same
       // trick already used successfully for public/opinion.html).
       const outPath = route === '/' ? indexPath : path.join(BUILD_DIR, `${route.slice(1)}.html`);
+      // Las rutas anidadas (/producto/<slug>) necesitan su carpeta contenedora.
+      // Se usa /producto en singular a proposito: un directorio 'productos/'
+      // junto al archivo 'productos.html' haria ambigua la resolucion de
+      // /productos en GitHub Pages, que es justo el 301 que se corrigio antes.
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, html);
       console.log(
         `Prerendered ${route} -> ${path.relative(BUILD_DIR, outPath)} (${(html.length / 1024).toFixed(1)} KB)`,
       );
     }
+    writeSitemap();
   } finally {
     await browser.close();
     server.close();
   }
+}
+
+// Se genera a partir de ROUTES para que no pueda desfasarse del sitio real.
+// Sobrescribe la copia que CRA trae de public/sitemap.xml.
+function writeSitemap() {
+  const SITE = 'https://www.maderaselocote.com';
+  const today = new Date().toISOString().slice(0, 10);
+  const priority = (route) => {
+    if (route === '/') return '1.0';
+    if (route === '/productos') return '0.9';
+    if (route === '/cotizar' || route === '/servicios') return '0.8';
+    if (route.startsWith('/producto/')) return '0.7';
+    return '0.6';
+  };
+  const urls = [...ROUTES, '/opinion']
+    .map(
+      (route) =>
+        `  <url>\n` +
+        `    <loc>${SITE}${route}</loc>\n` +
+        `    <lastmod>${today}</lastmod>\n` +
+        `    <changefreq>monthly</changefreq>\n` +
+        `    <priority>${priority(route)}</priority>\n` +
+        `  </url>`,
+    )
+    .join('\n');
+  const xml =
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+  fs.writeFileSync(path.join(BUILD_DIR, 'sitemap.xml'), xml);
+  console.log(`Sitemap generado con ${ROUTES.length + 1} URLs`);
 }
 
 main().catch((err) => {

@@ -7,7 +7,8 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { businessInfo } from '../data/mock';
-import contactoImage from '../media/Contacto.png';
+import { track, openWhatsApp } from '../lib/analytics';
+import contactoImage from '../media/Contacto.webp';
 import { toast } from 'sonner';
 
 const useScrollReveal = () => {
@@ -48,18 +49,21 @@ const Contacto = () => {
   };
 
   const handleWhatsAppClick = () => {
-    window.open(businessInfo.whatsapp, '_blank');
+    openWhatsApp('contacto');
   };
 
   const handlePhoneClick = () => {
+    track('phone_clicked', { location: 'contacto' });
     window.location.href = `tel:${businessInfo.phone}`;
   };
 
   const handleEmailClick = () => {
+    track('email_clicked', { location: 'contacto' });
     window.location.href = `mailto:${businessInfo.email}`;
   };
 
   const handleMapClick = () => {
+    track('map_clicked', { location: 'contacto' });
     window.open(businessInfo.mapUrl, '_blank');
   };
 
@@ -67,6 +71,9 @@ const Contacto = () => {
     e.preventDefault();
 
     if (!formData.nombre || !formData.telefono || !formData.mensaje) {
+      track('contact_form_rejected', {
+        missing: ['nombre', 'telefono', 'mensaje'].filter((f) => !formData[f]),
+      });
       toast.error('Por favor completa todos los campos requeridos');
       return;
     }
@@ -78,8 +85,12 @@ const Contacto = () => {
     if (formData.asunto) message += `*Asunto:* ${formData.asunto}\n`;
     message += `\n*Mensaje:*\n${formData.mensaje}`;
 
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`${businessInfo.whatsapp}?text=${encodedMessage}`, '_blank');
+    track('contact_form_submitted', {
+      has_email: Boolean(formData.email),
+      has_asunto: Boolean(formData.asunto),
+      mensaje_length: formData.mensaje.length,
+    });
+    openWhatsApp('contacto_formulario', message);
 
     toast.success('¡Redirigiendo a WhatsApp!');
 

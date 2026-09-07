@@ -1,23 +1,30 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowRight, Download, Check } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { MessageCircle, ArrowRight, ArrowLeft, Check, AlertCircle, Truck, Ruler, Phone } from 'lucide-react';
 import { Button } from '../components/ui/button';
-import { Card, CardContent } from '../components/ui/card';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { productCategories, businessInfo } from '../data/mock';
+import { findProduct, allProducts, businessInfo } from '../data/mock';
+import { openWhatsApp, trackPhone } from '../lib/analytics';
+
+const SITE = 'https://www.maderaselocote.com';
 
 const ProductoDetalle = () => {
   const { slug } = useParams();
-  const product = productCategories.find((p) => p.slug === slug);
+  const product = findProduct(slug);
 
   if (!product) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-[#d7ba92] mb-4">Producto no encontrado</h1>
+      <div className="min-h-screen flex items-center justify-center bg-white px-5">
+        <div className="text-center max-w-md">
+          <h1 className="text-3xl font-heading font-bold text-wood-900 mb-4">Producto no encontrado</h1>
+          <p className="text-wood-600 mb-8">
+            Puede que el enlace esté mal escrito o que el producto ya no esté en el catálogo.
+          </p>
           <Link to="/productos">
-            <Button className="bg-[#260801] hover:bg-[#1e4a1e] text-white">
+            <Button className="bg-wood-900 hover:bg-wood-800 text-white rounded-full px-8">
               Ver todos los productos
+              <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
           </Link>
         </div>
@@ -25,206 +32,217 @@ const ProductoDetalle = () => {
     );
   }
 
-  const handleWhatsAppQuote = () => {
-    const message = `Hola, me interesa obtener una cotización para: ${product.name}`;
-    window.open(`${businessInfo.whatsapp}?text=${encodeURIComponent(message)}`, '_blank');
-  };
+  const canonical = `${SITE}/producto/${product.slug}`;
+  // Se corta en el limite recomendado para meta description, sin partir palabras.
+  const metaDescription = `${product.title} en Torreón, Coahuila. ${product.description}`
+    .slice(0, 155)
+    .replace(/\s+\S*$/, '');
+
+  const quoteMessage = `Hola, me interesa cotizar: ${product.title} (${product.categoryName}). Cantidad y medidas: `;
+
+  const related = allProducts
+    .filter((p) => p.categoryId === product.categoryId && p.slug !== product.slug)
+    .slice(0, 3);
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
-        <Breadcrumbs
-          items={[
-            { label: 'Productos', path: '/productos' },
-            { label: product.name }
-          ]}
-        />
+    <>
+      <Helmet>
+        <title>{`${product.title} | Maderas El Ocote - Torreón`}</title>
+        <meta name="description" content={metaDescription} />
+        <link rel="canonical" href={canonical} />
+        <meta property="og:type" content="product" />
+        <meta property="og:title" content={`${product.title} | Maderas El Ocote`} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:url" content={canonical} />
+        <script type="application/ld+json">
+          {JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: product.title,
+            description: product.description,
+            category: product.categoryName,
+            url: canonical,
+            brand: { '@type': 'Brand', name: 'Maderas El Ocote' },
+            material: 'Madera de pino',
+            ...(product.specs
+              ? {
+                  additionalProperty: {
+                    '@type': 'PropertyValue',
+                    name: 'Medidas disponibles',
+                    value: product.specs.replace(/^Medidas:\s*/, ''),
+                  },
+                }
+              : {}),
+            manufacturer: {
+              '@type': 'LocalBusiness',
+              '@id': SITE,
+              name: 'Maderas El Ocote',
+              telephone: businessInfo.phone.replace(/\s/g, ''),
+              areaServed: ['Torreón', 'Gómez Palacio', 'Lerdo', 'Comarca Lagunera'],
+            },
+          })}
+        </script>
+      </Helmet>
 
-        {/* Hero Section */}
-        <div className="grid lg:grid-cols-2 gap-12 mb-20">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-bold text-[#d7ba92] mb-6">
-              {product.name}
+      <div className="min-h-screen bg-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-32 pb-24">
+          <Breadcrumbs
+            items={[
+              { label: 'Productos', path: '/productos' },
+              { label: product.categoryName, path: '/productos' },
+              { label: product.title },
+            ]}
+          />
+
+          <header className="mb-12">
+            <p className="text-sm font-semibold text-wood-400 uppercase tracking-widest mb-3">
+              {product.categoryName}
+            </p>
+            <h1 className="text-4xl sm:text-5xl font-heading font-bold text-wood-900 leading-tight mb-6">
+              {product.title}
             </h1>
-            <p className="text-xl text-[#40210d] mb-8 leading-relaxed">
+            <p className="text-lg text-wood-600 leading-relaxed max-w-3xl">
               {product.description}
             </p>
+          </header>
 
-            <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <Link to="/cotizar">
-                <Button size="lg" className="bg-[#260801] hover:bg-[#1e4a1e] text-white w-full sm:w-auto">
-                  Solicitar cotización
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={handleWhatsAppQuote}
-                className="border-[#260801] text-[#260801] hover:bg-[#260801] hover:text-white w-full sm:w-auto"
+          <div className="grid lg:grid-cols-3 gap-10">
+            <div className="lg:col-span-2 space-y-8">
+              {product.uses && product.uses.length > 0 && (
+                <section>
+                  <h2 className="text-xl font-heading font-bold text-wood-900 mb-4">Usos comunes</h2>
+                  <ul className="space-y-3">
+                    {product.uses.map((use, i) => (
+                      <li key={i} className="flex items-start gap-3 text-wood-700">
+                        <Check className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
+                        <span>{use}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {product.specs && (
+                <section>
+                  <h2 className="text-xl font-heading font-bold text-wood-900 mb-4">Medidas disponibles</h2>
+                  <div className="bg-wood-50 border border-wood-200/60 rounded-xl p-5">
+                    <p className="text-wood-700">{product.specs}</p>
+                  </div>
+                </section>
+              )}
+
+              {product.availability && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-amber-900 font-medium">{product.availability}</p>
+                </div>
+              )}
+
+              {product.legalNotice && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-sm text-amber-900 font-medium">{product.legalNotice}</p>
+                </div>
+              )}
+
+              <section>
+                <h2 className="text-xl font-heading font-bold text-wood-900 mb-4">Servicios sobre este material</h2>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="flex items-start gap-3 p-5 rounded-xl border border-wood-200/60">
+                    <Ruler className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="font-semibold text-wood-900 text-sm mb-1">Cortes a medida y cepillado</h3>
+                      <p className="text-sm text-wood-600">
+                        Lo dimensionamos a las medidas de tu proyecto antes de entregarlo.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3 p-5 rounded-xl border border-wood-200/60">
+                    <Truck className="w-5 h-5 text-wood-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <h3 className="font-semibold text-wood-900 text-sm mb-1">Entrega coordinada</h3>
+                      <p className="text-sm text-wood-600">
+                        Torreón, Gómez Palacio, Lerdo y zonas cercanas de la Comarca Lagunera.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {related.length > 0 && (
+                <section>
+                  <h2 className="text-xl font-heading font-bold text-wood-900 mb-4">
+                    {`Otros productos de ${product.categoryName}`}
+                  </h2>
+                  <div className="grid sm:grid-cols-3 gap-4">
+                    {related.map((item) => (
+                      <Link
+                        key={item.slug}
+                        to={`/producto/${item.slug}`}
+                        className="group p-5 rounded-xl border border-wood-200/60 hover:border-wood-300 hover:bg-wood-50/50 transition-all duration-300"
+                      >
+                        <h3 className="font-semibold text-wood-900 text-sm mb-2 group-hover:text-wood-800">
+                          {item.title}
+                        </h3>
+                        <ArrowRight className="w-4 h-4 text-wood-400 group-hover:translate-x-1 transition-transform duration-300" />
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              <Link
+                to="/productos"
+                className="inline-flex items-center gap-2 text-wood-600 hover:text-wood-900 text-sm font-medium transition-colors"
               >
-                WhatsApp
-              </Button>
+                <ArrowLeft className="w-4 h-4" />
+                Volver al catálogo
+              </Link>
             </div>
 
-            <div className="bg-[#f8f9f8] p-6 rounded-lg">
-              <h3 className="font-semibold text-[#d7ba92] mb-4">Características principales:</h3>
-              <ul className="space-y-3">
-                {product.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-start space-x-3">
-                    <Check className="w-5 h-5 text-[#260801] flex-shrink-0 mt-0.5" />
-                    <span className="text-gray-700">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+            <aside>
+              <div className="sticky top-24 space-y-5">
+                <div className="p-7 rounded-2xl bg-wood-900 text-white">
+                  <h2 className="font-heading font-bold text-white text-lg mb-2">
+                    {`Cotiza ${product.title.toLowerCase()}`}
+                  </h2>
+                  <p className="text-sm text-white/60 mb-5">
+                    Te respondemos con precio y disponibilidad para tu pedido.
+                  </p>
+                  <Button
+                    onClick={() => openWhatsApp('producto_detalle', quoteMessage)}
+                    className="w-full bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-xl py-6 text-base"
+                  >
+                    <MessageCircle className="w-5 h-5 mr-2" />
+                    Cotizar por WhatsApp
+                  </Button>
+                  <a
+                    href={`tel:${businessInfo.phone}`}
+                    onClick={trackPhone('producto_detalle')}
+                    className="flex items-center justify-center gap-2 mt-3 text-sm text-white/70 hover:text-white transition-colors"
+                  >
+                    <Phone className="w-4 h-4" />
+                    {businessInfo.phone}
+                  </a>
+                </div>
 
-          <div className="aspect-[4/3] overflow-hidden rounded-2xl shadow-xl">
-            <img
-              src={product.image}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
+                <div className="p-6 rounded-2xl border border-wood-200/60 bg-wood-50">
+                  <h2 className="font-heading font-semibold text-wood-900 text-sm mb-3">Ten a la mano</h2>
+                  <ul className="space-y-2 text-sm text-wood-600">
+                    {['Medidas que necesitas', 'Cantidad aproximada', 'Uso o aplicación', 'Fecha de entrega'].map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-wood-300 mt-1.5 flex-shrink-0" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
-
-        {/* Applications */}
-        <section className="mb-20">
-          <h2 className="text-3xl font-bold text-[#d7ba92] mb-8">Aplicaciones</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {product.applications.map((application, idx) => (
-              <Card key={idx} className="border-2 hover:border-[#260801] transition-colors duration-200">
-                <CardContent className="p-6">
-                  <p className="text-center font-medium text-gray-700">{application}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Grades */}
-        <section className="mb-20">
-          <h2 className="text-3xl font-bold text-[#d7ba92] mb-8">Clases disponibles</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {product.classes.map((grade, idx) => (
-              <Card key={idx} className="border-2 border-[#260801] bg-gradient-to-br from-white to-[#f8f9f8]">
-                <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-[#260801] rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span className="text-white font-bold text-xl">{grade}</span>
-                  </div>
-                  <p className="text-sm text-[#40210d]">
-                    <Link to="/calidades" className="text-[#260801] hover:underline">
-                      Ver detalles de esta clase
-                    </Link>
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          <div className="mt-8 text-center">
-            <Link to="/calidades">
-              <Button variant="outline" className="border-[#260801] text-[#260801] hover:bg-[#260801] hover:text-white">
-                Ver guía completa de calidades
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
-        </section>
-
-        {/* Dimensions */}
-        <section className="mb-20">
-          <h2 className="text-3xl font-bold text-[#d7ba92] mb-8">Dimensiones estándar</h2>
-          <Card className="shadow-lg">
-            <CardContent className="p-8">
-              <div className="grid md:grid-cols-3 gap-8">
-                <div>
-                  <h3 className="font-semibold text-[#260801] mb-4">Grosor</h3>
-                  <ul className="space-y-2">
-                    {product.dimensions.thickness.map((dim, idx) => (
-                      <li key={idx} className="text-gray-700">• {dim}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-[#260801] mb-4">Ancho</h3>
-                  <ul className="space-y-2">
-                    {product.dimensions.width.map((dim, idx) => (
-                      <li key={idx} className="text-gray-700">• {dim}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-[#260801] mb-4">Largo</h3>
-                  <ul className="space-y-2">
-                    {product.dimensions.length.map((dim, idx) => (
-                      <li key={idx} className="text-gray-700">• {dim}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-              <div className="mt-8 pt-8 border-t border-gray-200">
-                <p className="text-sm text-[#40210d] mb-4">
-                  <span className="font-semibold text-[#d7ba92]">Nota:</span> Dimensiones personalizadas disponibles bajo pedido. Tiempos de entrega pueden variar.
-                </p>
-                <Button variant="outline" size="sm" className="border-[#260801] text-[#260801] hover:bg-[#260801] hover:text-white">
-                  <Download className="w-4 h-4 mr-2" />
-                  Descargar tabla de medidas (PDF)
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-
-        {/* Conditions */}
-        <section className="mb-20">
-          <h2 className="text-3xl font-bold text-[#d7ba92] mb-8">Estados disponibles</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {product.conditions.map((condition, idx) => (
-              <Card key={idx} className="border-2 hover:border-[#260801] transition-colors duration-200">
-                <CardContent className="p-6 text-center">
-                  <p className="font-semibold text-gray-700">{condition}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-          <div className="mt-8 bg-[#f8f9f8] p-6 rounded-lg">
-            <p className="text-gray-700 leading-relaxed">
-              <span className="font-semibold text-[#d7ba92]">Recomendación:</span> Para mueblería y carpintería fina, recomendamos madera estufada. Para construcción y tarimas, madera seca al aire o verde según tu aplicación.
-            </p>
-            <Link to="/blog/secado-vs-verde" className="text-[#260801] hover:underline text-sm mt-2 inline-block">
-              Leer más: Madera seca vs verde →
-            </Link>
-          </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="bg-[#260801] rounded-2xl p-12 text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            ¿Listo para ordenar?
-          </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            Solicita tu cotización personalizada hoy mismo
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/cotizar">
-              <Button size="lg" className="bg-white text-[#260801] hover:bg-gray-100 w-full sm:w-auto">
-                Ir a cotizador
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </Link>
-            <Button
-              size="lg"
-              variant="outline"
-              onClick={handleWhatsAppQuote}
-              className="border-2 border-white text-white hover:bg-white hover:text-[#260801] w-full sm:w-auto"
-            >
-              Contactar por WhatsApp
-            </Button>
-          </div>
-        </section>
       </div>
-    </div>
+    </>
   );
 };
 
