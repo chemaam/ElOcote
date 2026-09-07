@@ -54,34 +54,13 @@ const ProductoDetalle = () => {
         <meta property="og:title" content={`${product.title} | Maderas El Ocote`} />
         <meta property="og:description" content={metaDescription} />
         <meta property="og:url" content={canonical} />
-        <script type="application/ld+json">
-          {JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: product.title,
-            description: product.description,
-            category: product.categoryName,
-            url: canonical,
-            brand: { '@type': 'Brand', name: 'Maderas El Ocote' },
-            material: 'Madera de pino',
-            ...(product.specs
-              ? {
-                  additionalProperty: {
-                    '@type': 'PropertyValue',
-                    name: 'Medidas disponibles',
-                    value: product.specs.replace(/^Medidas:\s*/, ''),
-                  },
-                }
-              : {}),
-            manufacturer: {
-              '@type': 'LocalBusiness',
-              '@id': SITE,
-              name: 'Maderas El Ocote',
-              telephone: businessInfo.phone.replace(/\s/g, ''),
-              areaServed: ['Torreón', 'Gómez Palacio', 'Lerdo', 'Comarca Lagunera'],
-            },
-          })}
-        </script>
+        {/* Sin JSON-LD de Product a proposito: Google exige que un Product
+            declare offers, review o aggregateRating para ser valido, y aqui no
+            hay precios publicos -se cotiza por WhatsApp- ni resenas por
+            producto. Un Product incompleto solo genera "elemento no valido" en
+            Search Console sin dar ningun beneficio, porque sin precio los
+            resultados enriquecidos son inalcanzables de todos modos. La
+            jerarquia la aporta BreadcrumbList y el negocio, LocalBusiness. */}
       </Helmet>
 
       <div className="min-h-screen bg-white">
