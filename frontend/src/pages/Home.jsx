@@ -2,9 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, MessageCircle, TreePine, Truck, Shield, Ruler, Package, Hammer, Scissors, Layers, Check } from 'lucide-react';
-import heroImage from '../media/Inicio.png';
+import heroImage from '../media/Inicio.webp';
 import { Button } from '../components/ui/button';
 import { businessInfo } from '../data/mock';
+import Faq from '../components/Faq';
+import { track, openWhatsApp, trackPhone } from '../lib/analytics';
 
 const useScrollReveal = () => {
   const ref = useRef(null);
@@ -46,10 +48,6 @@ const Home = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleWhatsAppClick = () => {
-    window.open(businessInfo.whatsapp, '_blank');
-  };
-
   return (
     <>
       <Helmet>
@@ -69,6 +67,7 @@ const Home = () => {
             ref={parallaxRef}
             src={heroImage}
             alt=""
+            fetchpriority="high"
             className="w-full h-[120%] object-cover -top-[10%] absolute will-change-transform"
             style={{ willChange: 'transform' }}
           />
@@ -86,24 +85,22 @@ const Home = () => {
 
             {/* Heading */}
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-heading font-bold text-white leading-[1.1] tracking-tight mb-6 animate-fade-up">
-              Madera de{' '}
-              <span className="text-wood-300">calidad</span>
-              .{' '}
+              Madera de pino{' '}
               <br className="hidden sm:block" />
-              Respuesta{' '}
-              <span className="text-wood-300">rápida</span>.
+              <span className="text-wood-300">cortada a tu medida</span>{' '}
+              en Torreón.
             </h1>
 
             {/* Subtitle */}
             <p className="text-lg sm:text-xl text-white/70 leading-relaxed mb-10 max-w-lg animate-fade-up" style={{ animationDelay: '200ms' }}>
-              Soluciones en madera para construcción, carpintería e industria. Atención personalizada y entregas en la Comarca Lagunera.
+              Para construcción, carpintería e industria. Cepillado, cortes especiales y entrega en Torreón, Gómez Palacio y Lerdo.
             </p>
 
             {/* CTAs */}
             <div className="flex flex-col sm:flex-row gap-4 animate-fade-up" style={{ animationDelay: '400ms' }}>
               <Button
                 size="lg"
-                onClick={handleWhatsAppClick}
+                onClick={() => openWhatsApp('hero')}
                 className="bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-full px-8 py-6 text-base shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300"
               >
                 <MessageCircle className="mr-2 w-5 h-5" />
@@ -137,16 +134,32 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="flex flex-wrap justify-center gap-x-12 gap-y-4 text-center">
             {[
-              'Madera de pino certificada',
-              'Torreón · Gómez Palacio · Lerdo',
-              'Cortes a medida',
-              'Llámanos: (871) 393-7770',
-            ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2 text-wood-300/80 text-sm">
-                <Check className="w-3.5 h-3.5 text-wood-300/70 flex-shrink-0" />
-                {item}
-              </div>
-            ))}
+              { label: 'Madera de pino certificada' },
+              { label: 'Torreón · Gómez Palacio · Lerdo' },
+              { label: 'Cortes a medida' },
+              { label: 'Llámanos: (871) 393-7770', href: `tel:${businessInfo.phone}` },
+            ].map((item, i) => {
+              const content = (
+                <>
+                  <Check className="w-3.5 h-3.5 text-wood-300/70 flex-shrink-0" />
+                  {item.label}
+                </>
+              );
+              return item.href ? (
+                <a
+                  key={i}
+                  href={item.href}
+                  onClick={trackPhone('home_trust_strip')}
+                  className="flex items-center gap-2 text-wood-300/80 hover:text-white text-sm transition-colors duration-300"
+                >
+                  {content}
+                </a>
+              ) : (
+                <div key={i} className="flex items-center gap-2 text-wood-300/80 text-sm">
+                  {content}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -240,35 +253,16 @@ const Home = () => {
         </div>
       </section>
 
-      {/* Mission & Vision */}
+      {/* Preguntas frecuentes: resuelve objeciones antes de que frenen la cotizacion */}
       <section className="py-24 sm:py-32 bg-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
-            <div className="scroll-hidden relative p-10 sm:p-12 rounded-2xl bg-wood-900 text-white overflow-hidden">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-wood-800 rounded-full -translate-y-1/2 translate-x-1/2 opacity-50" />
-              <div className="relative">
-                <p className="text-sm font-semibold text-wood-300 uppercase tracking-widest mb-4">Misión</p>
-                <h3 className="text-2xl sm:text-3xl font-heading font-bold mb-4 leading-snug">
-                  Madera de calidad con atención cercana
-                </h3>
-                <p className="text-white/70 leading-relaxed">
-                  Ofrecer madera de calidad para construcción, carpintería e industria, brindando soluciones confiables, atención cercana y tiempos de respuesta eficientes que se adapten a las necesidades de cada cliente.
-                </p>
-              </div>
-            </div>
-
-            <div className="scroll-hidden relative p-10 sm:p-12 rounded-2xl bg-gradient-to-br from-wood-100 to-wood-50 border border-wood-200 overflow-hidden" style={{ animationDelay: '150ms' }}>
-              <div className="absolute bottom-0 left-0 w-64 h-64 bg-wood-200/50 rounded-full translate-y-1/2 -translate-x-1/2" />
-              <div className="relative">
-                <p className="text-sm font-semibold text-wood-400 uppercase tracking-widest mb-4">Visión</p>
-                <h3 className="text-2xl sm:text-3xl font-heading font-bold text-wood-900 mb-4 leading-snug">
-                  Referencia en el mercado maderero
-                </h3>
-                <p className="text-wood-600 leading-relaxed">
-                  Consolidarnos como una empresa maderera de referencia en el mercado, reconocida por la calidad de nuestros productos, la flexibilidad en nuestras soluciones y la confianza que generamos con cada cliente.
-                </p>
-              </div>
-            </div>
+        <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="scroll-hidden">
+            <p className="text-sm font-semibold text-wood-300 uppercase tracking-widest mb-3">Antes de cotizar</p>
+            <Faq
+              emitSchema
+              title="Lo que más nos preguntan"
+              subtitle="Pedido mínimo, tiempos de entrega, factura y formas de pago."
+            />
           </div>
         </div>
       </section>
@@ -371,6 +365,7 @@ const Home = () => {
                 <a
                   href={businessInfo.reviewUrl}
                   target="_blank"
+                  onClick={() => track('review_cta_clicked')}
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 w-full bg-[#1a73e8] hover:bg-[#1557b0] text-white text-sm font-medium px-6 py-3 rounded-lg transition-colors duration-200"
                 >
@@ -428,7 +423,7 @@ const Home = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
-                onClick={handleWhatsAppClick}
+                onClick={() => openWhatsApp('cta_final')}
                 className="bg-[#25D366] hover:bg-[#20BA5A] text-white rounded-full px-8 py-6 text-base shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300"
               >
                 <MessageCircle className="mr-2 w-5 h-5" />

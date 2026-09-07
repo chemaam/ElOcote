@@ -14,6 +14,7 @@ import Servicios from "./pages/Servicios";
 import Nosotros from "./pages/Nosotros";
 import Cotizar from "./pages/Cotizar";
 import Contacto from "./pages/Contacto";
+import ProductoDetalle from "./pages/ProductoDetalle";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/productos" element={<Productos />} />
+              <Route path="/producto/:slug" element={<ProductoDetalle />} />
               <Route path="/servicios" element={<Servicios />} />
               <Route path="/nosotros" element={<Nosotros />} />
               <Route path="/cotizar" element={<Cotizar />} />

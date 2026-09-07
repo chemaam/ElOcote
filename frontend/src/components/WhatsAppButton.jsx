@@ -1,10 +1,10 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
-import { businessInfo } from '../data/mock';
+import { openWhatsApp } from '../lib/analytics';
 
 const WhatsAppButton = () => {
   const handleClick = () => {
-    window.open(businessInfo.whatsapp, '_blank');
+    openWhatsApp('floating');
   };
 
   return (

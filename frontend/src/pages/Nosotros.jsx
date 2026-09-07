@@ -4,7 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import { Award, Users, Target, TrendingUp, MessageCircle, MapPin, ArrowRight } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { businessInfo } from '../data/mock';
-import nosotrosImage from '../media/Nosotros.jpg';
+import { openWhatsApp } from '../lib/analytics';
+import nosotrosImage from '../media/Nosotros.webp';
 
 const useScrollReveal = () => {
   const ref = useRef(null);
@@ -36,7 +37,7 @@ const Nosotros = () => {
   const sectionRef = useScrollReveal();
 
   const handleWhatsAppClick = () => {
-    window.open(businessInfo.whatsapp, '_blank');
+    openWhatsApp('nosotros');
   };
 
   return (

@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock, Facebook, ArrowUpRight } from 'lucide-react';
 import { businessInfo } from '../data/mock';
+import { trackPhone, trackEmail } from '../lib/analytics';
+import logo from '../media/Logo.webp';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -15,7 +17,7 @@ const Footer = () => {
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center space-x-3 mb-5">
               <img
-                src="https://raw.githubusercontent.com/chemaam/ElOcote/refs/heads/main/frontend/src/media/Logo.png"
+                src={logo}
                 alt="Maderas El Ocote"
                 className="h-12 w-auto object-contain"
               />
@@ -69,13 +71,13 @@ const Footer = () => {
               </li>
               <li className="flex items-center space-x-3">
                 <Phone className="w-4 h-4 text-wood-300 flex-shrink-0" />
-                <a href={`tel:${businessInfo.phone}`} className="text-white/60 hover:text-white text-sm transition-colors duration-300">
+                <a href={`tel:${businessInfo.phone}`} onClick={trackPhone('footer')} className="text-white/60 hover:text-white text-sm transition-colors duration-300">
                   {businessInfo.phone}
                 </a>
               </li>
               <li className="flex items-center space-x-3">
                 <Mail className="w-4 h-4 text-wood-300 flex-shrink-0" />
-                <a href={`mailto:${businessInfo.email}`} className="text-white/60 hover:text-white text-sm transition-colors duration-300">
+                <a href={`mailto:${businessInfo.email}`} onClick={trackEmail('footer')} className="text-white/60 hover:text-white text-sm transition-colors duration-300">
                   {businessInfo.email}
                 </a>
               </li>

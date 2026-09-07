@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { MessageCircle, Phone, Mail, Clock, ArrowRight } from 'lucide-react';
+import { MessageCircle, Phone, Mail, Clock, ArrowRight, Copy } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { businessInfo } from '../data/mock';
+import Faq from '../components/Faq';
+import cotizarImage from '../media/Productos.webp';
+import { track, openWhatsApp, trackPhone, trackEmail } from '../lib/analytics';
 import { toast } from 'sonner';
 
 const useScrollReveal = () => {
@@ -45,31 +48,69 @@ const Cotizar = () => {
     setFormData({ ...formData, [field]: value });
   };
 
-  const handleWhatsAppSubmit = () => {
-    if (!formData.nombre || !formData.telefono || !formData.mensaje) {
+  const camposFaltantes = () =>
+    ['nombre', 'telefono', 'mensaje'].filter((f) => !formData[f]);
+
+  const validar = () => {
+    const faltan = camposFaltantes();
+    if (faltan.length) {
+      track('quote_form_rejected', { missing: faltan });
       toast.error('Por favor completa tu nombre, teléfono y describe lo que necesitas');
-      return;
+      return false;
     }
+    return true;
+  };
 
-    let message = `*SOLICITUD DE COTIZACIÓN*\n\n`;
-    message += `*Nombre:* ${formData.nombre}\n`;
-    if (formData.empresa) message += `*Empresa:* ${formData.empresa}\n`;
-    message += `*Teléfono:* ${formData.telefono}\n`;
-    if (formData.ciudad) message += `*Ciudad:* ${formData.ciudad}\n`;
-    message += `\n*Detalles del pedido:*\n${formData.mensaje}`;
+  // WhatsApp interpreta *texto* como negrita; en un correo se veria literal.
+  const buildMessage = (negritas) => {
+    const b = negritas ? '*' : '';
+    const lineas = [`${b}SOLICITUD DE COTIZACIÓN${b}`, '', `${b}Nombre:${b} ${formData.nombre}`];
+    if (formData.empresa) lineas.push(`${b}Empresa:${b} ${formData.empresa}`);
+    lineas.push(`${b}Teléfono:${b} ${formData.telefono}`);
+    if (formData.ciudad) lineas.push(`${b}Ciudad:${b} ${formData.ciudad}`);
+    lineas.push('', `${b}Detalles del pedido:${b}`, formData.mensaje);
+    return lineas.join('\n');
+  };
 
-    const encodedMessage = encodeURIComponent(message);
-    window.open(`${businessInfo.whatsapp}?text=${encodedMessage}`, '_blank');
+  const propiedadesDelLead = () => ({
+    has_empresa: Boolean(formData.empresa),
+    has_ciudad: Boolean(formData.ciudad),
+    mensaje_length: formData.mensaje.length,
+  });
 
+  const limpiar = () =>
+    setFormData({ nombre: '', empresa: '', telefono: '', ciudad: '', mensaje: '' });
+
+  const handleWhatsAppSubmit = () => {
+    if (!validar()) return;
+    track('quote_form_submitted', { ...propiedadesDelLead(), channel: 'whatsapp' });
+    openWhatsApp('cotizar_formulario', buildMessage(true));
     toast.success('¡Redirigiendo a WhatsApp!');
+    limpiar();
+  };
 
-    setFormData({
-      nombre: '',
-      empresa: '',
-      telefono: '',
-      ciudad: '',
-      mensaje: ''
-    });
+  // Salidas alternas. El sitio es estatico y no hay backend donde guardar el
+  // lead: si WhatsApp no abre -escritorio sin WhatsApp Web, popups bloqueados-
+  // sin esto la solicitud se perderia por completo.
+  const handleEmailSubmit = () => {
+    if (!validar()) return;
+    track('quote_form_submitted', { ...propiedadesDelLead(), channel: 'email' });
+    const asunto = `Solicitud de cotización - ${formData.nombre}`;
+    window.location.href =
+      `mailto:${businessInfo.email}?subject=${encodeURIComponent(asunto)}` +
+      `&body=${encodeURIComponent(buildMessage(false))}`;
+    toast.success('Abriendo tu correo…');
+  };
+
+  const handleCopy = async () => {
+    if (!validar()) return;
+    try {
+      await navigator.clipboard.writeText(buildMessage(false));
+      track('quote_form_copied', propiedadesDelLead());
+      toast.success('Mensaje copiado. Pégalo donde prefieras enviarlo.');
+    } catch (e) {
+      toast.error('No se pudo copiar. Selecciona el texto manualmente.');
+    }
   };
 
   return (
@@ -87,7 +128,7 @@ const Cotizar = () => {
       <section className="relative min-h-[50vh] flex items-center overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1504148455328-c376907d081c?w=1600&q=80"
+            src={cotizarImage}
             alt=""
             className="w-full h-full object-cover"
           />
@@ -187,6 +228,30 @@ const Cotizar = () => {
                   <p className="text-sm text-center text-wood-400">
                     Te responderemos lo antes posible con tu cotización personalizada
                   </p>
+
+                  <div className="pt-4 border-t border-wood-200/60">
+                    <p className="text-xs text-center text-wood-400 mb-3">
+                      ¿No se abrió WhatsApp? Mandánosla por otra vía:
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <Button
+                        onClick={handleEmailSubmit}
+                        variant="outline"
+                        className="flex-1 rounded-xl border-wood-200 text-wood-700 hover:bg-wood-50 py-5"
+                      >
+                        <Mail className="w-4 h-4 mr-2" />
+                        Enviar por correo
+                      </Button>
+                      <Button
+                        onClick={handleCopy}
+                        variant="outline"
+                        className="flex-1 rounded-xl border-wood-200 text-wood-700 hover:bg-wood-50 py-5"
+                      >
+                        <Copy className="w-4 h-4 mr-2" />
+                        Copiar mensaje
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -229,6 +294,7 @@ const Cotizar = () => {
                   <div className="space-y-3">
                     <a
                       href={`tel:${businessInfo.phone}`}
+                      onClick={trackPhone('cotizar_sidebar')}
                       className="flex items-center space-x-3 text-sm text-wood-700 hover:text-wood-900 transition-colors"
                     >
                       <Phone className="w-4 h-4 text-wood-300" />
@@ -236,6 +302,7 @@ const Cotizar = () => {
                     </a>
                     <a
                       href={`mailto:${businessInfo.email}`}
+                      onClick={trackEmail('cotizar_sidebar')}
                       className="flex items-center space-x-3 text-sm text-wood-700 hover:text-wood-900 transition-colors"
                     >
                       <Mail className="w-4 h-4 text-wood-300" />
@@ -245,6 +312,18 @@ const Cotizar = () => {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Manejo de objeciones: pedido minimo, tiempos, factura, formas de pago */}
+      <section className="py-24 sm:py-32 bg-wood-50">
+        <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="scroll-hidden">
+            <Faq
+              title="Antes de cotizar"
+              subtitle="Las dudas que nos llegan con más frecuencia."
+            />
           </div>
         </div>
       </section>
