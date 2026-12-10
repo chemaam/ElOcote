@@ -93,7 +93,8 @@ const Productos = () => {
             </TabsList>
 
             {productTabs.map((tab) => (
-              <TabsContent key={tab.id} value={tab.id} className="space-y-8">
+              // forceMount: todas las pestañas quedan en el HTML prerenderizado para que Google siga los enlaces a cada producto.
+              <TabsContent key={tab.id} value={tab.id} forceMount className="space-y-8 data-[state=inactive]:hidden">
                 {/* Intro del tab */}
                 <div className="bg-wood-50 p-6 rounded-xl border border-wood-200/60">
                   <p className="text-lg text-wood-700">{tab.intro}</p>
