@@ -118,15 +118,15 @@ export const productTabs = [
         uses: []
       },
       {
-        title: 'Pisos de plataformas y remolques',
+        title: 'Madera para pisos de plataformas y remolques',
         slug: 'pisos-de-plataformas-y-remolques',
         description: 'Madera para pisos de plataformas de carga, cajas secas y remolques.',
         uses: []
       },
       {
-        title: 'Fabricación de cajas para camionetas de estacas',
+        title: 'Madera para cajas de camionetas de estacas',
         slug: 'cajas-para-camionetas-de-estacas',
-        description: 'Para construcción y rehabilitación de cajas de carga.',
+        description: 'Madera para construir o rehabilitar cajas de carga de camionetas de estacas.',
         uses: []
       }
     ]
