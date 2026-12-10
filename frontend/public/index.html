@@ -85,6 +85,15 @@
         }
         </script>
 
+        <!-- Google Analytics 4 (las páginas de la SPA las mide la "medición mejorada" del flujo) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-86DQFCZD3T"></script>
+        <script>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-86DQFCZD3T');
+        </script>
+
         <!-- BrowserRouter: restaurar ruta después del redirect de 404.html -->
         <script type="text/javascript">
           (function(l) {

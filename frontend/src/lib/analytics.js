@@ -1,13 +1,14 @@
 import { businessInfo } from '../data/mock';
 
 /**
- * Envoltura sobre PostHog, que se inicializa en public/index.html.
+ * Envoltura sobre PostHog y GA4, que se inicializan en public/index.html.
  * Si el script no cargó -bloqueador de anuncios, red caída, prerender-
  * el evento se pierde en silencio: la analítica nunca debe costar una venta.
  */
 export const track = (event, properties = {}) => {
   try {
     window.posthog?.capture(event, properties);
+    window.gtag?.('event', event, properties);
   } catch (e) {
     // noop
   }
