@@ -47,9 +47,9 @@ export const productTabs = [
         uses: ['Cimbra tradicional', 'Cerramientos', 'Obra negra']
       },
       {
-        title: 'Vigas',
+        title: 'Vigas y polines',
         slug: 'vigas',
-        description: 'Piezas de mayor sección diseñadas para soportar cargas estructurales en procesos constructivos y de montaje.',
+        description: 'De pino y de mayor sección, para soportar cargas estructurales en obra, cimbra y montaje.',
         uses: ['Soporte estructural', 'Marcos y refuerzos', 'Apoyos de carga']
       },
       {
@@ -61,7 +61,7 @@ export const productTabs = [
       {
         title: 'Triplay',
         slug: 'triplay',
-        description: 'Tablero de capas de madera prensadas para construcción, cimbra y acabados funcionales.',
+        description: 'Hojas de 18 mm, las más pedidas, y de 19 mm para construcción, cimbra y acabados funcionales.',
         uses: ['Cimbra', 'Cubiertas temporales', 'Protección de superficies'],
         specs: 'Medidas: 18 mm y 19 mm'
       }
